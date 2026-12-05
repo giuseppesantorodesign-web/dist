@@ -34,11 +34,55 @@
           event.preventDefault();
         }
       });
+
+      /* Nasconde il banner di notifica audio in basso a destra anche nello Shadow DOM di Voyager */
+      const hideCss = `
+        .sv-notification-stack,
+        .sv-notification,
+        .ff-notification-stack,
+        .ff-notification {
+          display: none !important;
+          opacity: 0 !important;
+          visibility: hidden !important;
+          pointer-events: none !important;
+        }
+      `;
+
+      function patchVoyagerShadow() {
+        const explorer = document.querySelector("voyager-explorer");
+        if (!explorer || !explorer.shadowRoot) return;
+
+        const root = explorer.shadowRoot;
+        if (!root.getElementById("hide-audio-toast-style")) {
+          const style = document.createElement("style");
+          style.id = "hide-audio-toast-style";
+          style.textContent = hideCss;
+          root.appendChild(style);
+        }
+
+        root.querySelectorAll("div").forEach((el) => {
+          if (el.textContent && el.textContent.includes("Failed to play audio")) {
+            el.style.setProperty("display", "none", "important");
+          }
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        patchVoyagerShadow();
+        const observer = new MutationObserver(patchVoyagerShadow);
+        observer.observe(document.body, { childList: true, subtree: true });
+        setInterval(patchVoyagerShadow, 300);
+      });
     })();
   </script>
   <link rel="shortcut icon" type="image/png" href="https://cdn.jsdelivr.net/gh/smithsonian/dpo-voyager@latest/assets/favicon.png"/>
   <link href="https://cdn.jsdelivr.net/gh/smithsonian/dpo-voyager@latest/assets/fonts/fonts.css" rel="stylesheet">
-  <style>body { background: #303030; }</style>
+  <style>
+    body { background: #303030; }
+    .sv-notification-stack, .sv-notification, .ff-notification-stack, .ff-notification {
+      display: none !important;
+    }
+  </style>
   <script defer="defer" src="js/voyager-explorer.min.js"></script>
 </head>
 <body>
