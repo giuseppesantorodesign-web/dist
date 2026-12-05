@@ -1,5 +1,47 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voyager Explorer v0.67.0 PROD</title><script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script><script>window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Voyager Explorer v0.67.0 PROD</title>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-XXXXXXXXXX');
+  </script>
+  <script>
+    (function () {
+      const origPlay = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function () {
+        const res = origPlay.apply(this, arguments);
+        if (res && typeof res.catch === "function") {
+          return res.catch((err) => {
+            if (err && (err.name === "AbortError" || String(err).includes("AbortError"))) {
+              return Promise.resolve();
+            }
+            return Promise.reject(err);
+          });
+        }
+        return res;
+      };
 
-        gtag('config', 'G-XXXXXXXXXX');</script><link rel="shortcut icon" type="image/png" href="https://cdn.jsdelivr.net/gh/smithsonian/dpo-voyager@latest/assets/favicon.png"/><link href="https://cdn.jsdelivr.net/gh/smithsonian/dpo-voyager@latest/assets/fonts/fonts.css" rel="stylesheet"><style>body { background: #303030; }</style><script defer="defer" src="js/voyager-explorer.min.js"></script></head><body><voyager-explorer></voyager-explorer></body></html>
+      window.addEventListener("unhandledrejection", function (event) {
+        const reason = event && event.reason;
+        const msg = reason ? (reason.message || String(reason)) : "";
+        if ((reason && reason.name === "AbortError") || msg.includes("AbortError") || msg.includes("fetching process for the media resource was aborted")) {
+          event.preventDefault();
+        }
+      });
+    })();
+  </script>
+  <link rel="shortcut icon" type="image/png" href="https://cdn.jsdelivr.net/gh/smithsonian/dpo-voyager@latest/assets/favicon.png"/>
+  <link href="https://cdn.jsdelivr.net/gh/smithsonian/dpo-voyager@latest/assets/fonts/fonts.css" rel="stylesheet">
+  <style>body { background: #303030; }</style>
+  <script defer="defer" src="js/voyager-explorer.min.js"></script>
+</head>
+<body>
+  <voyager-explorer></voyager-explorer>
+</body>
+</html>
