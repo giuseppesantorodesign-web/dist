@@ -15,7 +15,7 @@
       --accent: #2563eb;
     }
 
-    * {
+- {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -113,6 +113,7 @@
       align-items: center;
       gap: 5px;
       text-decoration: none;
+      white-space: nowrap;
     }
 
     .tab-btn:hover, .action-btn:hover {
@@ -186,15 +187,9 @@
     </div>
 
     <nav aria-label="Sezioni progetto">
-      <button type="button" class="tab-btn active" onclick="switchTab('figma', this)">
-        1. Presentazione
-      </button>
-      <button type="button" class="tab-btn" onclick="switchTab('kuula', this)">
-        2. Tour Virtuale 360°
-      </button>
-      <button type="button" class="tab-btn" onclick="switchTab('voyager', this)">
-        3. Modello 3D
-      </button>
+      <button type="button" id="btn-figma" class="tab-btn active" onclick="switchTab('figma', this)">1. Presentazione</button>
+      <button type="button" id="btn-kuula" class="tab-btn" onclick="switchTab('kuula', this)">2. Tour Virtuale 360°</button>
+      <button type="button" id="btn-voyager" class="tab-btn" onclick="switchTab('voyager', this)">3. Modello 3D</button>
       <button type="button" class="action-btn hide-mobile" onclick="toggleFullscreen()" title="Attiva o esci dallo schermo intero">
         ⛶ Schermo intero
       </button>
@@ -229,7 +224,7 @@
       <iframe
         id="frame-voyager"
         data-src="https://giuseppesantorodesign-web.github.io/dist/voyager-explorer.html?root=models/tusk/&document=tusk.svx.json"
-        allow="xr-spatial-tracking; fullscreen"
+        allow="xr-spatial-tracking; autoplay; fullscreen"
         allowfullscreen>
       </iframe>
     </section>
@@ -260,8 +255,10 @@
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.classList.remove("active");
       });
-      if (clickedBtn) {
-        clickedBtn.classList.add("active");
+
+      const targetBtn = clickedBtn || document.getElementById("btn-" + tabName);
+      if (targetBtn) {
+        targetBtn.classList.add("active");
       }
 
       document.querySelectorAll(".panel").forEach((panel) => {
@@ -285,6 +282,7 @@
         ext.href = directUrls[tabName];
       }
 
+      window.focus();
       scheduleHideTopBar();
     }
 
@@ -303,6 +301,19 @@
         if (exit) exit.call(document).catch(() => {});
       }
     }
+
+    /* Comandi rapidi da tastiera: 1 = Presentazione, 2 = Kuula, 3 = Voyager */
+    document.addEventListener("keydown", (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+
+      if (event.key === "1") {
+        switchTab("figma");
+      } else if (event.key === "2") {
+        switchTab("kuula");
+      } else if (event.key === "3") {
+        switchTab("voyager");
+      }
+    });
 
     const hoverZone = document.getElementById("top-hover-zone");
     const topBar = document.getElementById("top-bar");
